@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Робота з датами - Date Class</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .date-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .date-value {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .date-parts {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .table-container {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .success-animation {
+            animation: pulse 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .stat-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="row">
+            <!-- Ліва панель - керування датою -->
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-body">
+                        <h1 class="text-center mb-4"><i class="bi bi-calendar3"></i> Робота з датами</h1>
+
+                        <div class="date-display mb-4" id="dateDisplay">
+                            <div class="date-value" id="dateValue">01.01.2025</div>
+                            <div class="date-parts">
+                                <div>
+                                    <small>Рік</small>
+                                    <div id="yearValue" style="font-size: 1.5rem; font-weight: bold;">2025</div>
+                                </div>
+                                <div>
+                                    <small>Місяць</small>
+                                    <div id="monthValue" style="font-size: 1.5rem; font-weight: bold;">01</div>
+                                </div>
+                                <div>
+                                    <small>День</small>
+                                    <div id="dayValue" style="font-size: 1.5rem; font-weight: bold;">01</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Керування роком -->
+                        <h5 class="mt-4">Керування роком</h5>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <button class="btn btn-gradient w-100" onclick="increaseYear()">
+                                    <i class="bi bi-plus-circle"></i> Збільшити рік
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button class="btn btn-gradient w-100" onclick="decreaseYear()">
+                                    <i class="bi bi-dash-circle"></i> Зменшити рік
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Керування місяцем -->
+                        <h5>Керування місяцем</h5>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <button class="btn btn-gradient w-100" onclick="increaseMonth()">
+                                    <i class="bi bi-plus-circle"></i> Збільшити місяць
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button class="btn btn-gradient w-100" onclick="decreaseMonth()">
+                                    <i class="bi bi-dash-circle"></i> Зменшити місяць
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Керування днем -->
+                        <h5>Керування днем</h5>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <button class="btn btn-gradient w-100" onclick="increaseDay()">
+                                    <i class="bi bi-plus-circle"></i> Збільшити день
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button class="btn btn-gradient w-100" onclick="decreaseDay()">
+                                    <i class="bi bi-dash-circle"></i> Зменшити день
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Зміна на N днів -->
+                        <h5>Змінити дату на N днів</h5>
+                        <div class="input-group mb-3">
+                            <input type="number" class="form-control" id="nDaysInput" placeholder="Наприклад: 7 або -14">
+                            <button class="btn btn-gradient" onclick="changeDateByNDays()">
+                                <i class="bi bi-arrow-repeat"></i> Змінити
+                            </button>
+                        </div>
+
+                        <!-- Встановлення дати -->
+                        <h5>Встановити нову дату</h5>
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <input type="number" class="form-control" id="yearInput" placeholder="Рік" min="1" max="9999">
+                            </div>
+                            <div class="col-4">
+                                <input type="number" class="form-control" id="monthInput" placeholder="Місяць" min="1" max="12">
+                            </div>
+                            <div class="col-4">
+                                <input type="number" class="form-control" id="dayInput" placeholder="День" min="1" max="31">
+                            </div>
+                        </div>
+                        <button class="btn btn-gradient w-100" onclick="setNewDate()">
+                            <i class="bi bi-calendar-check"></i> Встановити дату
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Права панель - історія операцій -->
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-body">
+                        <h2><i class="bi bi-clock-history"></i> Історія операцій</h2>
+
+                        <!-- Кнопки керування -->
+                        <div class="mb-3">
+                            <button class="btn btn-gradient me-2" onclick="loadOperations()">
+                                <i class="bi bi-arrow-clockwise"></i> Оновити
+                            </button>
+                            <button class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#filterPanel">
+                                <i class="bi bi-funnel"></i> Фільтри
+                            </button>
+                        </div>
+
+                        <!-- Панель фільтрів -->
+                        <div class="collapse mb-3" id="filterPanel">
+                            <div class="card card-body">
+                                <h6>Фільтрація даних</h6>
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Тип операції</label>
+                                        <select class="form-select" id="filterOperationType">
+                                            <option value="all">Всі операції</option>
+                                            <option value="increase_year">Збільшити рік</option>
+                                            <option value="decrease_year">Зменшити рік</option>
+                                            <option value="increase_month">Збільшити місяць</option>
+                                            <option value="decrease_month">Зменшити місяць</option>
+                                            <option value="increase_day">Збільшити день</option>
+                                            <option value="decrease_day">Зменшити день</option>
+                                            <option value="change_date">Змінити на N днів</option>
+                                            <option value="set_date">Встановити дату</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Дата від</label>
+                                        <input type="datetime-local" class="form-control" id="filterDateFrom">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Дата до</label>
+                                        <input type="datetime-local" class="form-control" id="filterDateTo">
+                                    </div>
+                                </div>
+                                <button class="btn btn-gradient mt-3" onclick="applyFilters()">
+                                    <i class="bi bi-search"></i> Застосувати фільтри
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Статистика -->
+                        <div id="statisticsContainer" class="mb-3"></div>
+
+                        <!-- Таблиця операцій -->
+                        <div class="table-container">
+                            <table class="table table-hover table-striped">
+                                <thead class="table-dark sticky-top">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Операція</th>
+                                        <th>Було</th>
+                                        <th>Стало</th>
+                                        <th>Параметр</th>
+                                        <th>Час</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="operationsTableBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Завантаження...</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast для повідомлень -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <div id="errorToast" class="toast align-items-center text-white bg-danger border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body" id="errorMessage">
+                    Помилка!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+        <div id="successToast" class="toast align-items-center text-white bg-success border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body" id="successMessage">
+                    Успішно!
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Ініціалізація Toast
+        let errorToast, successToast;
+
+        window.onload = function() {
+            errorToast = new bootstrap.Toast(document.getElementById('errorToast'));
+            successToast = new bootstrap.Toast(document.getElementById('successToast'));
+            loadCurrentDate();
+            loadOperations();
+            loadStatistics();
+        };
+
+        // Оновлення відображення дати
+        function updateDisplay(data) {
+            document.getElementById('dateValue').textContent = data.formatted;
+            document.getElementById('yearValue').textContent = data.year;
+            document.getElementById('monthValue').textContent = String(data.month).padStart(2, '0');
+            document.getElementById('dayValue').textContent = String(data.day).padStart(2, '0');
+
+            const dateDisplay = document.getElementById('dateDisplay');
+            dateDisplay.classList.add('success-animation');
+            setTimeout(() => {
+                dateDisplay.classList.remove('success-animation');
+            }, 300);
+        }
+
+        // Показ помилки
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            errorToast.show();
+        }
+
+        // Показ успіху
+        function showSuccess(message) {
+            document.getElementById('successMessage').textContent = message;
+            successToast.show();
+        }
+
+        // Завантаження поточної дати
+        function loadCurrentDate() {
+            fetch('/api/get_date')
+                .then(response => response.json())
+                .then(data => updateDisplay(data))
+                .catch(error => showError('Помилка завантаження дати'));
+        }
+
+        // Операції з датою
+        function increaseYear() {
+            fetch('/api/increase_year', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateDisplay(data.date);
+                        loadOperations();
+                        loadStatistics();
+                    } else {
+                        showError(data.error);
+                    }
+                });
+        }
+
+        function decreaseYear() {
+            fetch('/api/decrease_year', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateDisplay(data.date);
+                        loadOperations();
+                        loadStatistics();
+                    } else {
+                        showError(data.error);
+                    }
+                });
+        }
+
+        function increaseMonth() {
+            fetch('/api/increase_month', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateDisplay(data.date);
+                        loadOperations();
+                        loadStatistics();
+                    } else {
+                        showError(data.error);
+                    }
+                });
+        }
+
+        function decreaseMonth() {
+            fetch('/api/decrease_month', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateDisplay(data.date);
+                        loadOperations();
+                        loadStatistics();
+                    } else {
+                        showError(data.error);
+                    }
+                });
+        }
+
+        function increaseDay() {
+            fetch('/api/increase_day', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateDisplay(data.date);
+                        loadOperations();
+                        loadStatistics();
+                    } else {
+                        showError(data.error);
+                    }
+                });
+        }
+
+        function decreaseDay() {
+            fetch('/api/decrease_day', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateDisplay(data.date);
+                        loadOperations();
+                        loadStatistics();
+                    } else {
+                        showError(data.error);
+                    }
+                });
+        }
+
+        function changeDateByNDays() {
+            const nDays = document.getElementById('nDaysInput').value;
+            if (!nDays) {
+                showError('Введіть кількість днів');
+                return;
+            }
+
+            fetch('/api/change_date', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ n_days: nDays })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateDisplay(data.date);
+                        document.getElementById('nDaysInput').value = '';
+                        loadOperations();
+                        loadStatistics();
+                        showSuccess('Дату змінено на ' + nDays + ' днів');
+                    } else {
+                        showError(data.error);
+                    }
+                });
+        }
+
+        function setNewDate() {
+            const year = document.getElementById('yearInput').value;
+            const month = document.getElementById('monthInput').value;
+            const day = document.getElementById('dayInput').value;
+
+            if (!year || !month || !day) {
+                showError('Введіть всі поля дати');
+                return;
+            }
+
+            fetch('/api/set_date', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ year: year, month: month, day: day })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateDisplay(data.date);
+                        document.getElementById('yearInput').value = '';
+                        document.getElementById('monthInput').value = '';
+                        document.getElementById('dayInput').value = '';
+                        loadOperations();
+                        loadStatistics();
+                        showSuccess('Дату встановлено');
+                    } else {
+                        showError(data.error);
+                    }
+                });
+        }
+
+        // Завантаження операцій
+        function loadOperations() {
+            fetch('/api/get_operations?limit=100')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayOperations(data.operations);
+                    } else {
+                        showError('Помилка завантаження операцій');
+                    }
+                })
+                .catch(error => showError('Помилка зв\'язку з сервером'));
+        }
+
+        // Відображення операцій в таблиці
+        function displayOperations(operations) {
+            const tbody = document.getElementById('operationsTableBody');
+
+            if (operations.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">Немає операцій</td></tr>';
+                return;
+            }
+
+            const operationNames = {
+                'increase_year': 'Збільшити рік',
+                'decrease_year': 'Зменшити рік',
+                'increase_month': 'Збільшити місяць',
+                'decrease_month': 'Зменшити місяць',
+                'increase_day': 'Збільшити день',
+                'decrease_day': 'Зменшити день',
+                'change_date': 'Змінити на N днів',
+                'set_date': 'Встановити дату'
+            };
+
+            tbody.innerHTML = operations.map(op => `
+                <tr>
+                    <td>${op.id}</td>
+                    <td><span class="badge bg-primary">${operationNames[op.operation_type] || op.operation_type}</span></td>
+                    <td>${op.date_before || '-'}</td>
+                    <td><strong>${op.date_after}</strong></td>
+                    <td>${op.parameter || '-'}</td>
+                    <td><small>${op.timestamp}</small></td>
+                </tr>
+            `).join('');
+        }
+
+        // Застосування фільтрів
+        function applyFilters() {
+            const operationType = document.getElementById('filterOperationType').value;
+            const dateFrom = document.getElementById('filterDateFrom').value;
+            const dateTo = document.getElementById('filterDateTo').value;
+
+            fetch('/api/filter_operations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    operation_type: operationType,
+                    date_from: dateFrom || null,
+                    date_to: dateTo || null,
+                    limit: 100
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayOperations(data.operations);
+                        showSuccess('Фільтри застосовано');
+                    } else {
+                        showError('Помилка фільтрації');
+                    }
+                });
+        }
+
+        // Завантаження статистики
+        function loadStatistics() {
+            fetch('/api/get_statistics')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayStatistics(data.statistics);
+                    }
+                });
+        }
+
+        // Відображення статистики
+        function displayStatistics(stats) {
+            const container = document.getElementById('statisticsContainer');
+
+            if (stats.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const operationNames = {
+                'increase_year': 'Рік +',
+                'decrease_year': 'Рік -',
+                'increase_month': 'Місяць +',
+                'decrease_month': 'Місяць -',
+                'increase_day': 'День +',
+                'decrease_day': 'День -',
+                'change_date': 'N днів',
+                'set_date': 'Встановити'
+            };
+
+            container.innerHTML = '<small class="text-muted">Статистика операцій:</small><br>' +
+                stats.map(s => `<span class="stat-badge">${operationNames[s.operation_type] || s.operation_type}: ${s.count}</span>`).join('');
+        }
+
+        // Обробка Enter
+        document.getElementById('nDaysInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') changeDateByNDays();
+        });
+
+        document.getElementById('dayInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') setNewDate();
+        });
+    </script>
+</body>
+</html>
