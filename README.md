@@ -42,6 +42,43 @@ python/
 
 Переконайтеся, що MySQL Server встановлено і запущено на вашому комп'ютері.
 
+  ### Підключення до MySQL:
+
+  ```bash
+  mysql -u root -p
+  Пароль: 1234 (з файлу db_config.py)
+
+  Команди для перевірки бази даних:
+
+  -- Показати всі бази даних
+  SHOW DATABASES;
+
+  -- Вибрати потрібну базу даних
+  USE date_app;
+
+  -- Показати всі таблиці в базі
+  SHOW TABLES;
+
+  -- Подивитись структуру таблиці (які поля/колонки)
+  DESCRIBE date_operations;
+
+  -- Подивитись де і що зберігається
+  SELECT * FROM date_operations;
+
+  -- Останні 10 записів
+  SELECT * FROM date_operations ORDER BY timestamp DESC LIMIT 10;
+
+  -- Скільки всього операцій
+  SELECT COUNT(*) FROM date_operations;
+
+  -- Статистика по типах операцій
+  SELECT operation_type, COUNT(*) as кількість
+  FROM date_operations
+  GROUP BY operation_type;
+
+  -- Вихід з MySQL
+  EXIT;
+
 ### 2. Налаштуйте підключення до БД
 
 Відредагуйте файл `db_config.py` за необхідності:
