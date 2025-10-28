@@ -276,3 +276,10 @@ Error: Access denied for user 'root'@'localhost'
 **Рішення:**
 - Переконайтеся, що користувач має права `CREATE DATABASE`
 - Або створіть базу вручну: `CREATE DATABASE date_app CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
+
+
+## Автор
+
+**Розробник:** Сергій Щербаков
+**Email:** sergiyscherbakov@ukr.net
+**Telegram:** @sergiyscherbakov
